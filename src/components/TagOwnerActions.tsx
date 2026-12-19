@@ -33,7 +33,7 @@ export default function TagOwnerActions({
       <p className="mt-1 text-sm text-muted">
         {hidden
           ? 'Hidden. Only you can see this tag on TagVault.'
-          : 'Visible to everyone who can see it on Carl-bot.'}
+          : 'Visible to everyone on TagVault.'}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
