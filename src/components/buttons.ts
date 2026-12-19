@@ -14,6 +14,9 @@ const sizes = {
   md: 'h-10 px-4 text-sm'
 };
 
+export const CONTROL_CLASSES =
+  'inline-flex items-center gap-1.5 h-8 text-sm border rounded-md bg-surface border-line text-ink hover:bg-subtle transition-colors';
+
 export type ButtonVariant = keyof typeof variants;
 export type ButtonSize = keyof typeof sizes;
 

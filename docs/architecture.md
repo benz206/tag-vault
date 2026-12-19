@@ -7,8 +7,8 @@ workspace.
 src/            Next.js app
   app/          routes, layouts, route handlers and server actions
   components/   UI components (client components are marked 'use client')
-  lib/          app-level server helpers (auth, owner resolution)
-  utils/        small pure helpers (dates, tag colors)
+  lib/          app-level helpers (auth, owner resolution, search URLs)
+  utils/        small pure helpers (dates, tag colors, sort labels)
 packages/
   db/           @tag-vault/db: Mongo client, types and every query/mutation
   tagscript/    @tag-vault/tagscript: TagScript tokenizer used for highlighting
@@ -22,11 +22,16 @@ docs/           this documentation
   no client-side data fetches for page content.
 - `/` is statically rendered and revalidated every five minutes.
 - `/search`, `/dashboard`, `/tags/[id]` and `/users/[id]` render per request.
-  `/search` reads `?q=` on the server and the search box updates the URL as you
-  type. Search matches tag names, descriptions and content. It is open to
-  everyone and limited to 30 searches a minute per signed-in user or per IP
+- The whole state of a search is in the `/search` URL: `q`, `sort`, `page`,
+  `shared=1` and `embed=1`, with defaults left out. `src/lib/searchParams.ts`
+  parses and builds these URLs, and `searchTags` sorts, filters, counts and
+  paginates in MongoDB. The other tag lists are loaded whole, then sorted and
+  paged in the browser by `Taglist`, which remembers the sort in localStorage.
+- Search matches tag names, descriptions and content. It is open to everyone
+  and limited to 30 searches a minute per signed-in user or per IP
   (`src/lib/rateLimit.ts`), shared by the page and the command menu's
-  `/api/tags/search/[search]`.
+  `/api/tags/search/[search]`. Each sort, filter or page change on `/search`
+  counts as a search.
 - `/users/[id]` lists an owner's tags that the viewer may see. It returns a 404
   when there are none, before looking up the owner, so made-up IDs never reach
   Discord.

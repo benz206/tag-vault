@@ -55,7 +55,7 @@ export default async function UserPage({ params }: { params: Params }) {
         />
       </div>
       <section className="mt-12">
-        <Taglist tags={tags} />
+        <Taglist tags={tags} defaultSortLabel="Newest" />
       </section>
     </div>
   );

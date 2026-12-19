@@ -2,6 +2,8 @@ import { searchTags } from '@tag-vault/db';
 import { allowSearch } from '@/lib/rateLimit';
 import { MAX_QUERY_LENGTH } from '@/lib/search';
 
+const MENU_RESULTS = 8;
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ search: string }> }
@@ -21,7 +23,15 @@ export async function GET(
         { status: 429, headers: { 'Retry-After': '60' } }
       );
     }
-    return Response.json({ search: await searchTags(search) });
+    const { tags } = await searchTags({
+      query: search,
+      sort: 'relevance',
+      page: 1,
+      pageSize: MENU_RESULTS,
+      sharedOnly: false,
+      hasEmbed: false
+    });
+    return Response.json({ search: tags });
   } catch (error) {
     console.error('search error:', error);
     return Response.json({ error: 'Internal server error' }, { status: 500 });

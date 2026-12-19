@@ -2,23 +2,20 @@ import type { Metadata } from 'next';
 import { findDiscoverTags, searchTags } from '@tag-vault/db';
 import TagTabs from '@/components/TagTabs';
 import SearchBox from '@/components/SearchBox';
-import Taglist from '@/components/Taglist';
+import SearchResults from '@/components/SearchResults';
+import { PAGE_SIZE } from '@/components/Pagination';
 import { withOwners } from '@/lib/owners';
 import { allowSearch } from '@/lib/rateLimit';
-import { MAX_QUERY_LENGTH } from '@/lib/search';
+import { parseSearchParams, type RawSearchParams } from '@/lib/searchParams';
 
-type SearchParams = Promise<{ q?: string | string[] }>;
-
-function readQuery(q: string | string[] | undefined): string {
-  return (typeof q === 'string' ? q : '').trim().slice(0, MAX_QUERY_LENGTH);
-}
+type SearchParams = Promise<RawSearchParams>;
 
 export async function generateMetadata({
   searchParams
 }: {
   searchParams: SearchParams;
 }): Promise<Metadata> {
-  const query = readQuery((await searchParams).q);
+  const { query } = parseSearchParams(await searchParams);
   return { title: query ? `${query} · Search` : 'Search' };
 }
 
@@ -27,10 +24,16 @@ export default async function SearchPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const query = readQuery((await searchParams).q);
+  const search = parseSearchParams(await searchParams);
+  const { query } = search;
+  const filtered = search.sharedOnly || search.hasEmbed;
   const limited = query ? !(await allowSearch()) : false;
   const [results, discover] = await Promise.all([
-    query && !limited ? searchTags(query).then(withOwners) : null,
+    query && !limited
+      ? searchTags({ ...search, pageSize: PAGE_SIZE }).then(
+          async ({ tags, total }) => ({ tags: await withOwners(tags), total })
+        )
+      : null,
     query
       ? null
       : findDiscoverTags().then(async ({ popular, newest }) => {
@@ -61,20 +64,13 @@ export default async function SearchPage({
               { key: 'newest', label: 'Newest', tags: discover.newest }
             ]}
           />
-        ) : results && results.length === 0 ? (
+        ) : results && (results.total > 0 || filtered) ? (
+          <SearchResults search={search} {...results} />
+        ) : (
           <div className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center text-sm text-muted">
             No tags match “{query}”. Try a shorter or more general keyword, or
             one of the suggestions above.
           </div>
-        ) : (
-          <Taglist
-            key={query}
-            tags={results ?? []}
-            defaultSortLabel="Relevance"
-            summary={`${results?.length ?? 0} ${
-              results?.length === 1 ? 'result' : 'results'
-            } for “${query}”`}
-          />
         )}
       </div>
     </div>
