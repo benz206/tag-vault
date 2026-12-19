@@ -9,7 +9,14 @@ import {
   isTagRemoved,
   removeTag
 } from './moderation';
-import type { Statistics, TagData, TagSummary } from './types';
+import type {
+  SearchOptions,
+  SearchResults,
+  SearchSort,
+  Statistics,
+  TagData,
+  TagSummary
+} from './types';
 import {
   PLACEHOLDER_CONTENT,
   visibleTagFilter,
@@ -90,23 +97,86 @@ export async function findTagSummaries(
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
-export async function searchTags(query: string): Promise<TagSummary[]> {
+const SEARCH_SORTS: Record<SearchSort, Record<string, 1 | -1>> = {
+  relevance: { score: -1, id: 1 },
+  uses: { uses: -1, id: 1 },
+  newest: { created_at: -1, id: 1 },
+  oldest: { created_at: 1, id: 1 },
+  name: { name_key: 1, id: 1 }
+};
+
+const SHARED_FILTER: Filter<Document> = { shared: true };
+const HAS_EMBED_FILTER: Filter<Document> = {
+  embed: { $nin: [null, '', '{}', {}] }
+};
+
+function searchStage(query: string): Document {
+  return {
+    $search: {
+      index: 'default',
+      text: { query, path: ['tag_name', 'description', 'content'] }
+    }
+  };
+}
+
+export async function suggestTags(
+  query: string,
+  limit: number
+): Promise<TagSummary[]> {
   const docs = await (
     await tags()
   )
     .aggregate([
-      {
-        $search: {
-          index: 'default',
-          text: { query, path: ['tag_name', 'description', 'content'] }
-        }
-      },
+      searchStage(query),
       { $match: await publicFilter() },
-      { $limit: 50 },
+      { $limit: limit },
       { $project: TAG_SUMMARY_PROJECTION }
     ])
     .toArray();
   return docs.map(toTagSummary);
+}
+
+export async function searchTags({
+  query,
+  sort,
+  page,
+  pageSize,
+  sharedOnly,
+  hasEmbed
+}: SearchOptions): Promise<SearchResults> {
+  const filters = [await publicFilter()];
+  if (sharedOnly) filters.push(SHARED_FILTER);
+  if (hasEmbed) filters.push(HAS_EMBED_FILTER);
+
+  const [result] = await (
+    await tags()
+  )
+    .aggregate<{ page: Document[]; count: { total: number }[] }>([
+      searchStage(query),
+      { $match: { $and: filters } },
+      {
+        $project: {
+          ...TAG_SUMMARY_PROJECTION,
+          score: { $meta: 'searchScore' },
+          name_key: { $toLower: '$tag_name' }
+        }
+      },
+      {
+        $facet: {
+          page: [
+            { $sort: SEARCH_SORTS[sort] },
+            { $skip: (page - 1) * pageSize },
+            { $limit: pageSize }
+          ],
+          count: [{ $count: 'total' }]
+        }
+      }
+    ])
+    .toArray();
+  return {
+    tags: result.page.map(toTagSummary),
+    total: result.count[0]?.total ?? 0
+  };
 }
 
 export const findDiscoverTags = unstable_cache(
@@ -160,14 +230,17 @@ export async function findRandomTagId(): Promise<number | null> {
   return tag ? Number(tag.id) : null;
 }
 
-export async function findOwnerTags(ownerId: string): Promise<TagSummary[]> {
+export async function findOwnerTags(
+  ownerId: string,
+  viewerId: string | undefined
+): Promise<TagSummary[]> {
   const excluded = await excludedTagIds();
   const hidden = new Set(excluded.hidden);
   const docs = await (
     await tags()
   )
     .find(
-      { owner_id: ownerId, ...visibleTagFilter(excluded, ownerId) },
+      { owner_id: ownerId, ...visibleTagFilter(excluded, viewerId) },
       { projection: TAG_SUMMARY_PROJECTION }
     )
     .sort({ created_at: -1 })

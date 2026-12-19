@@ -50,6 +50,22 @@ export type SearchQuery = {
   search: TagSummary[];
 };
 
+export type SearchSort = 'relevance' | 'uses' | 'newest' | 'oldest' | 'name';
+
+export type SearchOptions = {
+  query: string;
+  sort: SearchSort;
+  page: number;
+  pageSize: number;
+  sharedOnly: boolean;
+  hasEmbed: boolean;
+};
+
+export type SearchResults = {
+  tags: TagSummary[];
+  total: number;
+};
+
 export type OwnerStats = {
   tags: {
     public: number;

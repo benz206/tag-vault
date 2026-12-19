@@ -18,7 +18,7 @@ export default async function DashboardPage() {
 
   const userId = session.user.id;
   const [tags, favorites] = await Promise.all([
-    findOwnerTags(userId).then(withOwners),
+    findOwnerTags(userId, userId).then(withOwners),
     findFavoriteTags(userId).then(withOwners)
   ]);
   const stats = summarizeOwnerTags(tags);

@@ -1,6 +1,8 @@
-import { searchTags } from '@tag-vault/db';
+import { suggestTags } from '@tag-vault/db';
 import { allowSearch } from '@/lib/rateLimit';
 import { MAX_QUERY_LENGTH } from '@/lib/search';
+
+const MENU_RESULTS = 8;
 
 export async function GET(
   _request: Request,
@@ -21,7 +23,7 @@ export async function GET(
         { status: 429, headers: { 'Retry-After': '60' } }
       );
     }
-    return Response.json({ search: await searchTags(search) });
+    return Response.json({ search: await suggestTags(search, MENU_RESULTS) });
   } catch (error) {
     console.error('search error:', error);
     return Response.json({ error: 'Internal server error' }, { status: 500 });

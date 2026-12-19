@@ -8,12 +8,20 @@ import {
 } from '@/app/tags/[id]/actions';
 import { buttonClass } from '@/components/buttons';
 
+function describeVisibility(hidden: boolean, isPublic: boolean): string {
+  if (hidden) return 'Hidden. Only you can see this tag on TagVault.';
+  if (isPublic) return 'Visible to everyone on TagVault.';
+  return 'Only you can see this tag, because it is NSFW or deleted.';
+}
+
 export default function TagOwnerActions({
   tagId,
-  hidden
+  hidden,
+  isPublic
 }: {
   tagId: number;
   hidden: boolean;
+  isPublic: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +39,7 @@ export default function TagOwnerActions({
     <div className="rounded-xl border border-line bg-surface p-5">
       <h2 className="text-[15px]">Manage your tag</h2>
       <p className="mt-1 text-sm text-muted">
-        {hidden
-          ? 'Hidden. Only you can see this tag on TagVault.'
-          : 'Visible to everyone who can see it on Carl-bot.'}
+        {describeVisibility(hidden, isPublic)}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
