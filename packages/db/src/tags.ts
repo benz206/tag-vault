@@ -160,14 +160,17 @@ export async function findRandomTagId(): Promise<number | null> {
   return tag ? Number(tag.id) : null;
 }
 
-export async function findOwnerTags(ownerId: string): Promise<TagSummary[]> {
+export async function findOwnerTags(
+  ownerId: string,
+  viewerId: string | undefined
+): Promise<TagSummary[]> {
   const excluded = await excludedTagIds();
   const hidden = new Set(excluded.hidden);
   const docs = await (
     await tags()
   )
     .find(
-      { owner_id: ownerId, ...visibleTagFilter(excluded, ownerId) },
+      { owner_id: ownerId, ...visibleTagFilter(excluded, viewerId) },
       { projection: TAG_SUMMARY_PROJECTION }
     )
     .sort({ created_at: -1 })

@@ -21,12 +21,15 @@ docs/           this documentation
 - Pages are server components that call `@tag-vault/db` directly. There are
   no client-side data fetches for page content.
 - `/` is statically rendered and revalidated every five minutes.
-- `/search`, `/dashboard` and `/tags/[id]` render per request. `/search`
-  reads `?q=` on the server and the search box updates the URL as you type.
-  Search matches tag names, descriptions and content. It is open to everyone
-  and limited to 30 searches a minute per signed-in user or per IP
+- `/search`, `/dashboard`, `/tags/[id]` and `/users/[id]` render per request.
+  `/search` reads `?q=` on the server and the search box updates the URL as you
+  type. Search matches tag names, descriptions and content. It is open to
+  everyone and limited to 30 searches a minute per signed-in user or per IP
   (`src/lib/rateLimit.ts`), shared by the page and the command menu's
   `/api/tags/search/[search]`.
+- `/users/[id]` lists an owner's tags that the viewer may see. It returns a 404
+  when there are none, before looking up the owner, so made-up IDs never reach
+  Discord.
 - Mutations (favorite, hide, delete) are server actions in
   `src/app/tags/[id]/actions.ts` and re-check ownership on the server.
 - The remaining route handlers are next-auth, `/api/tags/search/[search]` for

@@ -122,9 +122,12 @@ export default async function TagPage({ params }: { params: Params }) {
           {isOwner && <TagOwnerActions tagId={tag.id} hidden={tag.hidden} />}
           <dl className="divide-y divide-line self-start rounded-xl border border-line bg-surface text-sm">
             <Detail label="Owner">
-              <span className="flex justify-end">
+              <Link
+                href={`/users/${owner.id}`}
+                className="flex justify-end hover:underline focus-visible:-outline-offset-2"
+              >
                 <OwnerLabel owner={owner} />
-              </span>
+              </Link>
             </Detail>
             <Detail label="Uses">{tag.uses.toLocaleString()}</Detail>
             <Detail label="Created">
