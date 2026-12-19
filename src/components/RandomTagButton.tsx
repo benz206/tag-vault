@@ -17,37 +17,48 @@ export default function RandomTagButton({
   size?: ButtonSize;
 }) {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
 
   async function handleClick() {
-    setLoading(true);
+    setStatus('loading');
     try {
       await openRandomTag(router.push);
-    } finally {
-      setLoading(false);
+      setStatus('idle');
+    } catch {
+      setStatus('failed');
     }
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={loading}
-      className={buttonClass('secondary', size)}
-    >
-      <svg
-        className="size-4"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
+    <div className="relative">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={status === 'loading'}
+        className={buttonClass('secondary', size)}
       >
-        <path d="M2 4.5h2.5c3 0 4 7 7 7H14M2 11.5h2.5c1.2 0 2-1.1 2.7-2.4M11.5 9.5l2.5 2-2.5 2M11.5 2.5l2.5 2-2.5 2M9.5 6.4c.6-1 1.2-1.9 2-1.9H14" />
-      </svg>
-      {loading ? 'Finding…' : 'Surprise me'}
-    </button>
+        <svg
+          className="size-4"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 4.5h2.5c3 0 4 7 7 7H14M2 11.5h2.5c1.2 0 2-1.1 2.7-2.4M11.5 9.5l2.5 2-2.5 2M11.5 2.5l2.5 2-2.5 2M9.5 6.4c.6-1 1.2-1.9 2-1.9H14" />
+        </svg>
+        {status === 'loading' ? 'Finding…' : 'Surprise me'}
+      </button>
+      {status === 'failed' && (
+        <p
+          role="alert"
+          className="absolute top-full right-0 mt-1.5 text-xs whitespace-nowrap text-ctp-red"
+        >
+          Couldn&apos;t find a tag.
+        </p>
+      )}
+    </div>
   );
 }

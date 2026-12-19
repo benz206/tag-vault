@@ -28,6 +28,7 @@ export default function CommandMenu() {
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [active, setActive] = useState(0);
+  const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
 
   function close() {
     dialogRef.current?.close();
@@ -37,6 +38,7 @@ export default function CommandMenu() {
     setQuery('');
     setDebounced('');
     setActive(0);
+    setStatus('idle');
   }
 
   useEffect(() => {
@@ -144,9 +146,14 @@ export default function CommandMenu() {
   const activeIndex = Math.min(active, items.length - 1);
 
   async function runItem(item: Item | undefined) {
-    if (!item) return;
-    close();
-    await item.run();
+    if (!item || status === 'running') return;
+    setStatus('running');
+    try {
+      await item.run();
+      close();
+    } catch {
+      if (dialogRef.current?.open) setStatus('failed');
+    }
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -262,6 +269,14 @@ export default function CommandMenu() {
             </li>
           )}
         </ul>
+        {status === 'failed' && (
+          <p
+            role="alert"
+            className="border-t border-line px-4 py-2.5 text-sm text-ctp-red"
+          >
+            Something went wrong. Try again.
+          </p>
+        )}
       </div>
     </dialog>
   );
