@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { canView, countTagFavorites, findTag, isFavorite } from '@tag-vault/db';
 import CopyButton from '@/components/CopyButton';
+import EmbedPreview from '@/components/EmbedPreview';
 import FavoriteButton from '@/components/FavoriteButton';
 import { buttonClass } from '@/components/buttons';
 import Pill from '@/components/Pill';
@@ -105,6 +106,7 @@ export default async function TagPage({ params }: { params: Params }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-6">
           <CodePanel title="Content" text={tag.content} />
+          <EmbedPreview json={tag.embed} />
           {hasEmbed && <CodePanel title="Embed" text={tag.embed} />}
           <details className="group text-sm">
             <summary className="cursor-pointer text-muted select-none hover:text-ink">
