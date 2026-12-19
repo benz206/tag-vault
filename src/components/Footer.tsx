@@ -1,3 +1,5 @@
+import { removalRequestUrl } from '@/lib/site';
+
 export default function Footer() {
   return (
     <footer className="border-t border-line bg-canvas">
@@ -11,7 +13,15 @@ export default function Footer() {
             benz206
           </a>
         </p>
-        <p className="sm:ml-auto">Not affiliated with BotLabs or Discord.</p>
+        <p className="sm:ml-auto">
+          <a
+            className="transition-colors hover:text-ink"
+            href={removalRequestUrl}
+          >
+            Request a removal
+          </a>
+        </p>
+        <p className="sm:ml-4">Not affiliated with BotLabs or Discord.</p>
       </div>
     </footer>
   );

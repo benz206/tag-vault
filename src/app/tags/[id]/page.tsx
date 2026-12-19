@@ -12,6 +12,7 @@ import TagScriptCode from '@/components/TagScriptCode';
 import { OwnerLabel } from '@/components/Tagbox';
 import { getSession } from '@/lib/auth';
 import { getOwner } from '@/lib/owners';
+import { removalRequestUrl } from '@/lib/site';
 import { formatDate, getTagColor } from '@/utils';
 
 type Params = Promise<{ id: string }>;
@@ -137,6 +138,19 @@ export default async function TagPage({ params }: { params: Params }) {
               {tag.owner_id}
             </Detail>
           </dl>
+          {!isOwner && (
+            <p className="text-sm text-muted">
+              Is this your tag? Sign in with Discord to hide or delete it.
+              Anyone else can{' '}
+              <a
+                className="underline underline-offset-2 transition-colors hover:text-ink"
+                href={removalRequestUrl}
+              >
+                request its removal
+              </a>
+              .
+            </p>
+          )}
         </aside>
       </div>
     </div>
