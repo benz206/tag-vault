@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession, signIn, signOut } from 'next-auth/react';
 import useSWR from 'swr';
@@ -24,13 +24,16 @@ type Item = {
 export default function CommandMenu() {
   const router = useRouter();
   const { data: session } = useSession();
-  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [active, setActive] = useState(0);
 
   function close() {
-    setOpen(false);
+    dialogRef.current?.close();
+  }
+
+  function reset() {
     setQuery('');
     setDebounced('');
     setActive(0);
@@ -40,11 +43,12 @@ export default function CommandMenu() {
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setOpen((wasOpen) => !wasOpen);
+        if (dialogRef.current?.open) dialogRef.current.close();
+        else dialogRef.current?.showModal();
       }
     }
     function onOpen() {
-      setOpen(true);
+      dialogRef.current?.showModal();
     }
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener(OPEN_COMMAND_MENU, onOpen);
@@ -65,9 +69,7 @@ export default function CommandMenu() {
     error,
     isLoading
   } = useSWR<SearchQuery>(
-    open && canSearch
-      ? `/api/tags/search/${encodeURIComponent(debounced)}`
-      : null
+    canSearch ? `/api/tags/search/${encodeURIComponent(debounced)}` : null
   );
 
   const trimmed = query.trim();
@@ -160,26 +162,22 @@ export default function CommandMenu() {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       runItem(items[activeIndex]);
-    } else if (event.key === 'Escape') {
-      close();
     }
   }
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4 pt-[14vh] backdrop-blur-sm"
+    <dialog
+      ref={dialogRef}
+      aria-label="Command menu"
+      className="size-full max-h-none max-w-none items-start justify-center bg-black/30 px-4 pt-[14vh] text-ink backdrop-blur-sm backdrop:bg-transparent open:flex"
+      onClose={reset}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) close();
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        close();
       }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command menu"
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl motion-safe:animate-drop"
-      >
+      <div className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl motion-safe:animate-drop">
         <div className="flex items-center gap-3 border-b border-line px-4">
           <svg
             className="size-4 shrink-0 text-faint"
@@ -194,7 +192,6 @@ export default function CommandMenu() {
             <path d="m17 17-3.5-3.5" />
           </svg>
           <input
-            autoFocus
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -266,6 +263,6 @@ export default function CommandMenu() {
           )}
         </ul>
       </div>
-    </div>
+    </dialog>
   );
 }
