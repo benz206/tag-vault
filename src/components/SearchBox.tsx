@@ -1,9 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition, FormEvent } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent
+} from 'react';
 import { useRouter } from 'next/navigation';
 import RandomTagButton from '@/components/RandomTagButton';
 import { buttonClass } from '@/components/buttons';
+import { MAX_QUERY_LENGTH } from '@/lib/search';
 
 const SUGGESTIONS = [
   'embed',
@@ -19,12 +27,28 @@ const SUGGESTIONS = [
 export default function SearchBox({ initialQuery }: { initialQuery: string }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState(initialQuery);
+  const [scheduled, setScheduled] = useState<string | null>(null);
+  const [shownQuery, setShownQuery] = useState(initialQuery);
+  const [requested, setRequested] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
-  const query = draft ?? initialQuery;
+
+  if (shownQuery !== initialQuery) {
+    setShownQuery(initialQuery);
+    const landed = requested.indexOf(initialQuery);
+    if (landed === -1) {
+      setDraft(initialQuery);
+      setScheduled(null);
+      setRequested([]);
+    } else {
+      setRequested(requested.slice(landed + 1));
+    }
+  }
 
   function runSearch(value: string) {
     const trimmed = value.trim();
+    setScheduled(null);
+    setRequested((queries) => [...queries, trimmed]);
     startTransition(() => {
       router.replace(
         trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search',
@@ -33,13 +57,16 @@ export default function SearchBox({ initialQuery }: { initialQuery: string }) {
     });
   }
 
-  useEffect(() => {
-    if (draft === null) return;
-    const trimmed = draft.trim();
-    if (trimmed === initialQuery || trimmed.length === 1) return;
-    const timer = setTimeout(() => runSearch(trimmed), 300);
-    return () => clearTimeout(timer);
+  const runScheduled = useEffectEvent((value: string) => {
+    if (value === initialQuery && requested.length === 0) setScheduled(null);
+    else runSearch(value);
   });
+
+  useEffect(() => {
+    if (scheduled === null) return;
+    const timer = setTimeout(() => runScheduled(scheduled), 300);
+    return () => clearTimeout(timer);
+  }, [scheduled]);
 
   useEffect(() => {
     function focusOnSlash(event: KeyboardEvent) {
@@ -56,9 +83,15 @@ export default function SearchBox({ initialQuery }: { initialQuery: string }) {
     return () => document.removeEventListener('keydown', focusOnSlash);
   }, []);
 
+  function handleChange(value: string) {
+    const trimmed = value.trim();
+    setDraft(value);
+    setScheduled(trimmed.length === 1 ? null : trimmed);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    runSearch(query);
+    runSearch(draft);
   }
 
   function pickSuggestion(suggestion: string) {
@@ -95,9 +128,9 @@ export default function SearchBox({ initialQuery }: { initialQuery: string }) {
             className="h-10 w-full bg-transparent pr-10 pl-9 text-base placeholder:text-faint focus-visible:outline-none"
             type="search"
             placeholder="Try “embed” or “ticket”"
-            value={query}
-            onChange={(e) => setDraft(e.currentTarget.value)}
-            maxLength={30}
+            value={draft}
+            onChange={(e) => handleChange(e.currentTarget.value)}
+            maxLength={MAX_QUERY_LENGTH}
           />
           <kbd className="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line px-1.5 font-mono text-xs text-faint sm:block">
             /
@@ -106,7 +139,7 @@ export default function SearchBox({ initialQuery }: { initialQuery: string }) {
         <button
           className={buttonClass('primary')}
           type="submit"
-          disabled={isPending || !query.trim()}
+          disabled={isPending || !draft.trim()}
         >
           {isPending ? 'Searching…' : 'Search'}
         </button>

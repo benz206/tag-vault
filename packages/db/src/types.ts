@@ -1,11 +1,9 @@
 export type TagData = {
   id: number;
   created_at: string;
-  guild_id: string;
   tag_name: string;
   nsfw: boolean;
   owner_id: string;
-  sharer: string;
   uses: number;
   content: string;
   embed: string;
@@ -55,7 +53,6 @@ export type SearchQuery = {
 export type OwnerStats = {
   tags: {
     public: number;
-    private: number;
     nsfw: number;
     total: number;
   };

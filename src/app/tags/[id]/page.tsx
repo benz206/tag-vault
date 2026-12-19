@@ -12,6 +12,7 @@ import TagScriptCode from '@/components/TagScriptCode';
 import { OwnerLabel } from '@/components/Tagbox';
 import { getSession } from '@/lib/auth';
 import { getOwner } from '@/lib/owners';
+import { removalRequestUrl } from '@/lib/site';
 import { formatDate, getTagColor } from '@/utils';
 
 type Params = Promise<{ id: string }>;
@@ -81,7 +82,7 @@ export default async function TagPage({ params }: { params: Params }) {
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-1.5">
-            <Pill>{tag.shared ? 'Shared' : 'Private'}</Pill>
+            {tag.shared && <Pill>Shared</Pill>}
             {tag.nsfw && <Pill>NSFW</Pill>}
             {tag.restricted && <Pill>Restricted</Pill>}
             {tag.deleted && <Pill>Deleted</Pill>}
@@ -136,13 +137,20 @@ export default async function TagPage({ params }: { params: Params }) {
             <Detail label="Owner ID" mono>
               {tag.owner_id}
             </Detail>
-            <Detail label="Guild ID" mono>
-              {tag.guild_id || 'None'}
-            </Detail>
-            <Detail label="Sharer ID" mono>
-              {tag.sharer || 'None'}
-            </Detail>
           </dl>
+          {!isOwner && (
+            <p className="text-sm text-muted">
+              Is this your tag? Sign in with Discord to hide or delete it.
+              Anyone else can{' '}
+              <a
+                className="underline underline-offset-2 transition-colors hover:text-ink"
+                href={removalRequestUrl}
+              >
+                request its removal
+              </a>
+              .
+            </p>
+          )}
         </aside>
       </div>
     </div>

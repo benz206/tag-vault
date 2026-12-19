@@ -50,3 +50,9 @@ export async function getDb(): Promise<Db> {
   await connectToMongo();
   return client.db(DEFAULT_DB_NAME);
 }
+
+export async function pingMongo(timeoutMs: number): Promise<void> {
+  await client
+    .db(DEFAULT_DB_NAME)
+    .command({ ping: 1 }, { signal: AbortSignal.timeout(timeoutMs) });
+}

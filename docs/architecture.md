@@ -23,13 +23,15 @@ docs/           this documentation
 - `/` is statically rendered and revalidated every five minutes.
 - `/search`, `/dashboard` and `/tags/[id]` render per request. `/search`
   reads `?q=` on the server and the search box updates the URL as you type.
-  Search is open to everyone and limited to 30 searches a minute per signed-in
-  user or per IP (`src/lib/rateLimit.ts`), shared by the page and the command
-  menu's `/api/tags/search/[search]`.
+  Search matches tag names, descriptions and content. It is open to everyone
+  and limited to 30 searches a minute per signed-in user or per IP
+  (`src/lib/rateLimit.ts`), shared by the page and the command menu's
+  `/api/tags/search/[search]`.
 - Mutations (favorite, hide, delete) are server actions in
   `src/app/tags/[id]/actions.ts` and re-check ownership on the server.
-- The remaining route handlers serve the browser only: next-auth, `/api/alive`,
-  `/api/tags/search/[search]` for the command menu and `/api/tags/random`.
+- The remaining route handlers are next-auth, `/api/tags/search/[search]` for
+  the command menu, `/api/tags/random` and `/api/alive`, which pings the
+  database and returns 503 when it doesn't answer within two seconds.
 
 ## Tag owners
 

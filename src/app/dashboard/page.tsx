@@ -27,15 +27,13 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 lg:pt-20">
       <h1 className="text-4xl tracking-[-0.03em] sm:text-5xl">Dashboard</h1>
       <p className="mt-3 text-xl text-muted">
-        Your tags, including private and hidden ones, and the tags you
-        favorited.
+        Your tags, including hidden ones, and the tags you favorited.
       </p>
       <div className="mt-8">
         <StatStrip
           stats={[
             { label: 'Tags', value: stats.tags.total.toLocaleString() },
             { label: 'Shared', value: stats.tags.public.toLocaleString() },
-            { label: 'Private', value: stats.tags.private.toLocaleString() },
             { label: 'NSFW', value: stats.tags.nsfw.toLocaleString() },
             { label: 'Total uses', value: stats.uses.toLocaleString() },
             { label: 'Favorites', value: favorites.length.toLocaleString() }

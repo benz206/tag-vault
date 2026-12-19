@@ -15,12 +15,16 @@ import { getSession } from '@/lib/auth';
 
 export type ActionResult = { error: string } | undefined;
 
+async function lookUpTag(tagId: number) {
+  return Number.isSafeInteger(tagId) ? findTag(tagId) : null;
+}
+
 async function requireOwnedTag(
   tagId: number
 ): Promise<TagData | { error: string }> {
   const session = await getSession();
   if (!session?.user?.id) return { error: 'Sign in to manage this tag.' };
-  const tag = await findTag(tagId);
+  const tag = await lookUpTag(tagId);
   if (!tag || tag === 'removed' || tag.owner_id !== session.user.id) {
     return { error: 'Only the owner can manage this tag.' };
   }
@@ -40,7 +44,7 @@ export async function setFavoriteAction(
 ): Promise<ActionResult> {
   const session = await getSession();
   if (!session?.user?.id) return { error: 'Sign in to favorite tags.' };
-  const tag = await findTag(tagId);
+  const tag = await lookUpTag(tagId);
   if (!tag || tag === 'removed' || !canView(tag, session.user.id)) {
     return { error: 'This tag is not available.' };
   }

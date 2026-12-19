@@ -1,5 +1,6 @@
 import { searchTags } from '@tag-vault/db';
 import { allowSearch } from '@/lib/rateLimit';
+import { MAX_QUERY_LENGTH } from '@/lib/search';
 
 export async function GET(
   _request: Request,
@@ -9,7 +10,7 @@ export async function GET(
   if (!search) {
     return Response.json({ error: 'Invalid Search Query' }, { status: 400 });
   }
-  if (search.length > 30) {
+  if (search.length > MAX_QUERY_LENGTH) {
     return Response.json({ error: 'Search query too long' }, { status: 400 });
   }
 

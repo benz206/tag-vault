@@ -25,3 +25,7 @@ re-adds it. The scraper should skip IDs present in `RemovedTags`.
 A tag is shown publicly when it is not deleted, not NSFW, not `not_safe`, not
 hidden and not tombstoned. Owners can still open their own deleted, NSFW and
 hidden tags.
+
+`shared` does not affect visibility. It is missing on many documents, so the
+site labels a tag "Shared" when it is `true` and says nothing otherwise.
+`guild_id` and `sharer` stay in the database and are not part of `TagData`.

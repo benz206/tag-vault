@@ -28,14 +28,14 @@ test('summarizeOwnerTags counts exactly the listed tags', () => {
       tag({ uses: 1 })
     ])
   ).toEqual({
-    tags: { public: 2, private: 1, nsfw: 1, total: 3 },
+    tags: { public: 2, nsfw: 1, total: 3 },
     uses: 16
   });
 });
 
 test('summarizeOwnerTags handles no tags', () => {
   expect(summarizeOwnerTags([])).toEqual({
-    tags: { public: 0, private: 0, nsfw: 0, total: 0 },
+    tags: { public: 0, nsfw: 0, total: 0 },
     uses: 0
   });
 });
