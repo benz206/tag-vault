@@ -5,11 +5,12 @@ import SearchBox from '@/components/SearchBox';
 import Taglist from '@/components/Taglist';
 import { withOwners } from '@/lib/owners';
 import { allowSearch } from '@/lib/rateLimit';
+import { MAX_QUERY_LENGTH } from '@/lib/search';
 
 type SearchParams = Promise<{ q?: string | string[] }>;
 
 function readQuery(q: string | string[] | undefined): string {
-  return (typeof q === 'string' ? q : '').trim().slice(0, 30);
+  return (typeof q === 'string' ? q : '').trim().slice(0, MAX_QUERY_LENGTH);
 }
 
 export async function generateMetadata({

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import RandomTagButton from '@/components/RandomTagButton';
 import { buttonClass } from '@/components/buttons';
+import { MAX_QUERY_LENGTH } from '@/lib/search';
 
 const SUGGESTIONS = [
   'embed',
@@ -97,7 +98,7 @@ export default function SearchBox({ initialQuery }: { initialQuery: string }) {
             placeholder="Try “embed” or “ticket”"
             value={query}
             onChange={(e) => setDraft(e.currentTarget.value)}
-            maxLength={30}
+            maxLength={MAX_QUERY_LENGTH}
           />
           <kbd className="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line px-1.5 font-mono text-xs text-faint sm:block">
             /

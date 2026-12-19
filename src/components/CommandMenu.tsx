@@ -8,6 +8,7 @@ import type { SearchQuery } from '@tag-vault/db';
 import { getTagColor } from '@/utils';
 import { openRandomTag } from '@/components/RandomTagButton';
 import { toggleTheme } from '@/components/ThemeToggle';
+import { MAX_QUERY_LENGTH } from '@/lib/search';
 
 export const OPEN_COMMAND_MENU = 'command-menu:open';
 
@@ -200,6 +201,7 @@ export default function CommandMenu() {
               setActive(0);
             }}
             onKeyDown={onInputKeyDown}
+            maxLength={MAX_QUERY_LENGTH}
             placeholder="Search tags or type a command…"
             role="combobox"
             aria-expanded="true"
