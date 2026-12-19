@@ -7,8 +7,8 @@ workspace.
 src/            Next.js app
   app/          routes, layouts, route handlers and server actions
   components/   UI components (client components are marked 'use client')
-  lib/          app-level server helpers (auth, owner resolution)
-  utils/        small pure helpers (dates, tag colors)
+  lib/          app-level helpers (auth, owner resolution, search URLs)
+  utils/        small pure helpers (dates, tag colors, sort labels)
 packages/
   db/           @tag-vault/db: Mongo client, types and every query/mutation
   tagscript/    @tag-vault/tagscript: TagScript tokenizer used for highlighting
@@ -21,11 +21,16 @@ docs/           this documentation
 - Pages are server components that call `@tag-vault/db` directly. There are
   no client-side data fetches for page content.
 - `/` is statically rendered and revalidated every five minutes.
-- `/search`, `/dashboard` and `/tags/[id]` render per request. `/search`
-  reads `?q=` on the server and the search box updates the URL as you type.
-  Search is open to everyone and limited to 30 searches a minute per signed-in
+- `/search`, `/dashboard` and `/tags/[id]` render per request.
+- The whole state of a search is in the `/search` URL: `q`, `sort`, `page`,
+  `shared=1` and `embed=1`, with defaults left out. `src/lib/searchParams.ts`
+  parses and builds these URLs, and `searchTags` sorts, filters, counts and
+  paginates in MongoDB. The other tag lists are loaded whole, then sorted and
+  paged in the browser by `Taglist`, which remembers the sort in localStorage.
+- Search is open to everyone and limited to 30 searches a minute per signed-in
   user or per IP (`src/lib/rateLimit.ts`), shared by the page and the command
-  menu's `/api/tags/search/[search]`.
+  menu's `/api/tags/search/[search]`. Each sort, filter or page change on
+  `/search` counts as a search.
 - Mutations (favorite, hide, delete) are server actions in
   `src/app/tags/[id]/actions.ts` and re-check ownership on the server.
 - The remaining route handlers serve the browser only: next-auth, `/api/alive`,

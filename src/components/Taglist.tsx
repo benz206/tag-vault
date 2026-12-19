@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import type { TagListItem } from '@tag-vault/db';
 import Pagination, { PAGE_SIZE } from '@/components/Pagination';
 import SortSelect from '@/components/SortSelect';
@@ -27,14 +27,12 @@ function sortTags(tags: TagListItem[], sort: SortKey): TagListItem[] {
 
 type TaglistProps = {
   tags: TagListItem[];
-  summary?: ReactNode;
   defaultSortLabel: string;
   emptyMessage?: string;
 };
 
 export default function Taglist({
   tags,
-  summary,
   defaultSortLabel,
   emptyMessage
 }: TaglistProps) {
@@ -55,7 +53,6 @@ export default function Taglist({
     <div ref={listRef} className="scroll-mt-24">
       <TagListView
         tags={pageTags}
-        summary={summary}
         controls={
           <SortSelect
             sorts={[{ key: 'default', label: defaultSortLabel }, ...TAG_SORTS]}
