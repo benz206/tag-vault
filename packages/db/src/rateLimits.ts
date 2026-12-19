@@ -8,7 +8,9 @@ export async function consumeRateLimit(
   windowMs: number
 ): Promise<boolean> {
   const windowStart = Math.floor(Date.now() / windowMs) * windowMs;
-  const window = await (await getDb())
+  const window = await (
+    await getDb()
+  )
     .collection<RateLimitWindow>('RateLimits')
     .findOneAndUpdate(
       { _id: `${key}:${windowStart}` },
