@@ -11,7 +11,6 @@ import RandomTagButton from '@/components/RandomTagButton';
 import { useSearch } from '@/components/SearchProvider';
 import { buttonClass } from '@/components/buttons';
 import { MAX_QUERY_LENGTH } from '@/lib/search';
-import { changeSearch, searchUrl, type SearchState } from '@/lib/searchParams';
 
 const SUGGESTIONS = [
   'embed',
