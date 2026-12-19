@@ -36,7 +36,7 @@ function TagName({ tag }: { tag: TagSummary }) {
       <span className="truncate font-mono text-sm text-ink">
         {tag.tag_name}
       </span>
-      {!tag.shared && <Pill>Private</Pill>}
+      {tag.shared && <Pill>Shared</Pill>}
       {tag.nsfw && <Pill>NSFW</Pill>}
       {tag.hidden && <Pill>Hidden</Pill>}
     </div>

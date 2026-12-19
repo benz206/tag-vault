@@ -27,8 +27,6 @@ export function toTagData(doc: Document): TagData {
   const embed: unknown = doc.embed ?? '';
   return {
     ...toTagSummary(doc),
-    guild_id: String(doc.guild_id ?? ''),
-    sharer: String(doc.sharer ?? ''),
     content: String(doc.content ?? ''),
     embed: typeof embed === 'object' ? JSON.stringify(embed) : String(embed),
     last_fetched: toIso(doc.last_fetched)

@@ -81,7 +81,7 @@ export default async function TagPage({ params }: { params: Params }) {
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-1.5">
-            <Pill>{tag.shared ? 'Shared' : 'Private'}</Pill>
+            {tag.shared && <Pill>Shared</Pill>}
             {tag.nsfw && <Pill>NSFW</Pill>}
             {tag.restricted && <Pill>Restricted</Pill>}
             {tag.deleted && <Pill>Deleted</Pill>}
@@ -135,12 +135,6 @@ export default async function TagPage({ params }: { params: Params }) {
             </Detail>
             <Detail label="Owner ID" mono>
               {tag.owner_id}
-            </Detail>
-            <Detail label="Guild ID" mono>
-              {tag.guild_id || 'None'}
-            </Detail>
-            <Detail label="Sharer ID" mono>
-              {tag.sharer || 'None'}
             </Detail>
           </dl>
         </aside>
