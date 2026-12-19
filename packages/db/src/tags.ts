@@ -180,7 +180,9 @@ export async function findPublicTagIds(): Promise<
 }
 
 export async function findRandomTagId(): Promise<number | null> {
-  const [tag] = await (await tags())
+  const [tag] = await (
+    await tags()
+  )
     .aggregate([
       { $match: await publicFilter() },
       { $sample: { size: 1 } },

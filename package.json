@@ -8,8 +8,10 @@
   "scripts": {
     "build": "next build",
     "db:indexes": "bun --conditions=react-server scripts/ensure-indexes.ts",
+    "db:seed": "bun --conditions=react-server scripts/seed.ts",
     "dev": "next dev",
     "format": "prettier --write \"**/*.{css,js,json,md,mjs,ts,tsx}\"",
+    "format:check": "prettier --check \"**/*.{css,js,json,md,mjs,ts,tsx}\"",
     "lint": "eslint .",
     "start": "next start",
     "test": "bun test",

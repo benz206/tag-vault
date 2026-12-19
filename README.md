@@ -33,6 +33,15 @@ bun dev
 
 Copy `.env.example` to `.env.local` and fill it in. See [docs/environment.md](docs/environment.md) for what each variable does.
 
+To run without the real database, start a local MongoDB with Atlas Search and fill it with made-up tags:
+
+```sh
+docker run -d -p 27017:27017 mongodb/mongodb-atlas-local:8.0
+bun run db:seed
+```
+
+Set `MONGODB_URI=mongodb://localhost:27017/TagDB?directConnection=true` in `.env.local` first. `db:seed` refuses to run against a database that isn't local.
+
 ## Project layout
 
 The app lives in `src/` (Next.js App Router), shared code in `packages/`, maintenance scripts in `scripts/` and documentation in `docs/`. See [docs/architecture.md](docs/architecture.md) and [docs/data-model.md](docs/data-model.md).
@@ -45,8 +54,9 @@ The app lives in `src/` (Next.js App Router), shared code in `packages/`, mainte
 | `bun run typecheck`  | TypeScript                               |
 | `bun run format`     | Prettier                                 |
 | `bun run db:indexes` | Create the MongoDB indexes TagVault uses |
+| `bun run db:seed`    | Fill a local database with made-up tags  |
 
-Note this won't work unless you have a MongoDB database with all the tags inside, however I'll probably add fake datasets later so people can actually run the project locally.
+GitHub Actions runs the checks on every pull request, then builds the app and requests its main pages against a seeded database.
 
 ## Demo video
 

@@ -3,12 +3,7 @@ import cues from './cues.json';
 export const fps = 30;
 
 export type SceneId =
-  | 'intro'
-  | 'scatter'
-  | 'code'
-  | 'search'
-  | 'discover'
-  | 'outro';
+  'intro' | 'scatter' | 'code' | 'search' | 'discover' | 'outro';
 
 export type Scene = { id: SceneId; at: number; until: number; line: string };
 

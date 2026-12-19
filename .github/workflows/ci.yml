@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun test
+      - run: bun run format:check
+
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongodb/mongodb-atlas-local:8.0
+        ports:
+          - 27017:27017
+    env:
+      MONGODB_URI: mongodb://localhost:27017/TagDB?directConnection=true
+      DISCORD_CLIENT_ID: ci
+      DISCORD_CLIENT_SECRET: ci
+      NEXTAUTH_SECRET: ci
+      NEXTAUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run db:seed
+      - run: bun run build
+      - name: Smoke test
+        run: |
+          bun run start &
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 30 --retry-delay 1 --retry-connrefused \
+            http://localhost:3000/api/alive
+          for path in / /search /tags/1157946 /sitemap.xml /api/tags/random; do
+            curl --fail --silent --show-error --output /dev/null \
+              "http://localhost:3000$path"
+          done
+          curl --fail --silent --show-error \
+            http://localhost:3000/api/tags/search/embed | grep --quiet buildembed
