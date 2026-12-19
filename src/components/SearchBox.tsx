@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import RandomTagButton from '@/components/RandomTagButton';
 import { buttonClass } from '@/components/buttons';
 import { MAX_QUERY_LENGTH } from '@/lib/search';
+import { changeSearch, searchUrl, type SearchState } from '@/lib/searchParams';
 
 const SUGGESTIONS = [
   'embed',
@@ -24,7 +25,8 @@ const SUGGESTIONS = [
   'verify'
 ];
 
-export default function SearchBox({ initialQuery }: { initialQuery: string }) {
+export default function SearchBox({ search }: { search: SearchState }) {
+  const initialQuery = search.query;
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(initialQuery);
@@ -50,10 +52,9 @@ export default function SearchBox({ initialQuery }: { initialQuery: string }) {
     setScheduled(null);
     setRequested((queries) => [...queries, trimmed]);
     startTransition(() => {
-      router.replace(
-        trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search',
-        { scroll: false }
-      );
+      router.replace(searchUrl(changeSearch(search, { query: trimmed })), {
+        scroll: false
+      });
     });
   }
 

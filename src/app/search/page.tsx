@@ -51,7 +51,7 @@ export default async function SearchPage({
       <p className="mt-3 text-xl text-muted">
         Matches tag names, descriptions, and content.
       </p>
-      <SearchBox initialQuery={query} />
+      <SearchBox search={search} />
       <div className="mt-12">
         {limited ? (
           <div className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center text-sm text-muted">
