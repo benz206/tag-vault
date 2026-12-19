@@ -119,7 +119,13 @@ export default async function TagPage({ params }: { params: Params }) {
           </details>
         </div>
         <aside className="space-y-6">
-          {isOwner && <TagOwnerActions tagId={tag.id} hidden={tag.hidden} />}
+          {isOwner && (
+            <TagOwnerActions
+              tagId={tag.id}
+              hidden={tag.hidden}
+              isPublic={canView(tag)}
+            />
+          )}
           <dl className="divide-y divide-line self-start rounded-xl border border-line bg-surface text-sm">
             <Detail label="Owner">
               <Link
