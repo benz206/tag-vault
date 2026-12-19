@@ -58,4 +58,4 @@ jobs:
               "http://localhost:3000$path"
           done
           curl --fail --silent --show-error \
-            http://localhost:3000/api/tags/search/embed | grep --quiet buildembed
+            http://localhost:3000/api/tags/search/buildembed | grep --quiet buildembed
