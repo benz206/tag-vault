@@ -5,15 +5,15 @@ import {
 
 const TOKEN_CLASSES: Record<TagScriptTokenKind, string> = {
   text: '',
-  brace: 'text-ctp-red',
-  punct: 'text-ctp-blue',
-  block: 'text-ctp-green',
-  control: 'text-ctp-yellow',
-  param: 'text-ctp-mauve',
-  compare: 'text-ctp-pink',
-  math: 'text-ctp-maroon',
-  separator: 'text-ctp-peach',
-  literal: 'text-ctp-sky'
+  brace: 'text-code-red',
+  punct: 'text-code-blue',
+  block: 'text-code-green',
+  control: 'text-code-yellow',
+  param: 'text-code-mauve',
+  compare: 'text-code-pink',
+  math: 'text-code-maroon',
+  separator: 'text-code-peach',
+  literal: 'text-code-sky'
 };
 
 export default function TagScriptCode({ source }: { source: string }) {
