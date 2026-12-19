@@ -110,6 +110,32 @@ const HAS_EMBED_FILTER: Filter<Document> = {
   embed: { $nin: [null, '', '{}', {}] }
 };
 
+function searchStage(query: string): Document {
+  return {
+    $search: {
+      index: 'default',
+      text: { query, path: ['tag_name', 'description', 'content'] }
+    }
+  };
+}
+
+export async function suggestTags(
+  query: string,
+  limit: number
+): Promise<TagSummary[]> {
+  const docs = await (
+    await tags()
+  )
+    .aggregate([
+      searchStage(query),
+      { $match: await publicFilter() },
+      { $limit: limit },
+      { $project: TAG_SUMMARY_PROJECTION }
+    ])
+    .toArray();
+  return docs.map(toTagSummary);
+}
+
 export async function searchTags({
   query,
   sort,
@@ -126,12 +152,7 @@ export async function searchTags({
     await tags()
   )
     .aggregate<{ page: Document[]; count: { total: number }[] }>([
-      {
-        $search: {
-          index: 'default',
-          text: { query, path: ['tag_name', 'description', 'content'] }
-        }
-      },
+      searchStage(query),
       { $match: { $and: filters } },
       {
         $project: {
