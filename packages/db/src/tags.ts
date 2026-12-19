@@ -1,6 +1,7 @@
 import type { Document, Filter } from 'mongodb';
 import { unstable_cache } from 'next/cache';
 import { getDb } from './client';
+import { toIso, toTagData, toTagSummary } from './mappers';
 import {
   getHiddenTagIds,
   getRemovedTagIds,
@@ -46,39 +47,6 @@ const excludedTagIds = unstable_cache(
 
 async function publicFilter(): Promise<Filter<Document>> {
   return visibleTagFilter(await excludedTagIds());
-}
-
-function toIso(value: unknown): string {
-  if (value instanceof Date) return value.toISOString();
-  return value ? String(value) : '';
-}
-
-export function toTagSummary(doc: Document): TagSummary {
-  return {
-    id: Number(doc.id),
-    created_at: toIso(doc.created_at),
-    tag_name: String(doc.tag_name ?? ''),
-    nsfw: Boolean(doc.nsfw),
-    owner_id: String(doc.owner_id ?? ''),
-    uses: Number(doc.uses ?? 0),
-    description: doc.description ?? null,
-    restricted: Boolean(doc.restricted),
-    shared: Boolean(doc.shared),
-    deleted: Boolean(doc.deleted),
-    safe: String(doc.safe ?? ''),
-    hidden: false
-  };
-}
-
-export function toTagData(doc: Document): TagData {
-  return {
-    ...toTagSummary(doc),
-    guild_id: String(doc.guild_id ?? ''),
-    sharer: String(doc.sharer ?? ''),
-    content: String(doc.content ?? ''),
-    embed: String(doc.embed ?? ''),
-    last_fetched: toIso(doc.last_fetched)
-  };
 }
 
 async function tags() {
