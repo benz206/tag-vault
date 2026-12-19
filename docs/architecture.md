@@ -23,7 +23,8 @@ docs/           this documentation
 - `/` is statically rendered and revalidated every five minutes.
 - `/search`, `/dashboard` and `/tags/[id]` render per request. `/search`
   reads `?q=` on the server and the search box updates the URL as you type.
-  Search is open to everyone and limited to 30 searches a minute per signed-in
+  Search matches tag names, descriptions and content. It is open to everyone
+  and limited to 30 searches a minute per signed-in
   user or per IP (`src/lib/rateLimit.ts`), shared by the page and the command
   menu's `/api/tags/search/[search]`.
 - Mutations (favorite, hide, delete) are server actions in

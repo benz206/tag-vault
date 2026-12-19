@@ -98,7 +98,7 @@ export async function searchTags(query: string): Promise<TagSummary[]> {
       {
         $search: {
           index: 'default',
-          text: { query, path: { wildcard: '*' } }
+          text: { query, path: ['tag_name', 'description', 'content'] }
         }
       },
       { $match: await publicFilter() },
