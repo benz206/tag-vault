@@ -95,7 +95,7 @@ export async function findTag(id: number): Promise<TagData | 'removed' | null> {
   if (removed) return 'removed';
   if (!doc) return null;
   if (doc.content === PLACEHOLDER_CONTENT) {
-    await removeTag(id, String(doc.owner_id ?? ''), 'not_found');
+    await removeTag(Number(doc.id), String(doc.owner_id ?? ''), 'not_found');
     return 'removed';
   }
   return { ...toTagData(doc), hidden };
