@@ -26,7 +26,7 @@ export default function SearchResults({
         summary={`${total.toLocaleString()} ${
           total === 1 ? 'result' : 'results'
         } for “${query}”`}
-        controls={<SearchControls search={search} />}
+        controls={<SearchControls />}
         emptyMessage={
           total === 0 ? (
             <EmptyMessage

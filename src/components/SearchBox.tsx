@@ -5,11 +5,10 @@ import {
   useEffectEvent,
   useRef,
   useState,
-  useTransition,
   type FormEvent
 } from 'react';
-import { useRouter } from 'next/navigation';
 import RandomTagButton from '@/components/RandomTagButton';
+import { useSearch } from '@/components/SearchProvider';
 import { buttonClass } from '@/components/buttons';
 import { MAX_QUERY_LENGTH } from '@/lib/search';
 import { changeSearch, searchUrl, type SearchState } from '@/lib/searchParams';
@@ -25,49 +24,37 @@ const SUGGESTIONS = [
   'verify'
 ];
 
-export default function SearchBox({ search }: { search: SearchState }) {
-  const initialQuery = search.query;
-  const router = useRouter();
+export default function SearchBox() {
+  const { search, isPending, navigate } = useSearch();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState(initialQuery);
-  const [scheduled, setScheduled] = useState<string | null>(null);
-  const [shownQuery, setShownQuery] = useState(initialQuery);
-  const [requested, setRequested] = useState<string[]>([]);
-  const [isPending, startTransition] = useTransition();
+  const [text, setText] = useState(search.query);
+  const [unsent, setUnsent] = useState(false);
+  const [shownQuery, setShownQuery] = useState(search.query);
 
-  if (shownQuery !== initialQuery) {
-    setShownQuery(initialQuery);
-    const landed = requested.indexOf(initialQuery);
-    if (landed === -1) {
-      setDraft(initialQuery);
-      setScheduled(null);
-      setRequested([]);
-    } else {
-      setRequested(requested.slice(landed + 1));
+  if (shownQuery !== search.query) {
+    setShownQuery(search.query);
+    if (text.trim() !== search.query) {
+      setText(search.query);
+      setUnsent(false);
     }
   }
 
-  function runSearch(value: string) {
-    const trimmed = value.trim();
-    setScheduled(null);
-    setRequested((queries) => [...queries, trimmed]);
-    startTransition(() => {
-      router.replace(searchUrl(changeSearch(search, { query: trimmed })), {
-        scroll: false
-      });
-    });
+  function runSearch(query: string) {
+    setUnsent(false);
+    navigate({ query }, 'replace');
   }
 
-  const runScheduled = useEffectEvent((value: string) => {
-    if (value === initialQuery && requested.length === 0) setScheduled(null);
-    else runSearch(value);
+  const runTyped = useEffectEvent((query: string) => {
+    if (query === search.query) setUnsent(false);
+    else runSearch(query);
   });
 
   useEffect(() => {
-    if (scheduled === null) return;
-    const timer = setTimeout(() => runScheduled(scheduled), 300);
+    const query = text.trim();
+    if (!unsent || query.length === 1) return;
+    const timer = setTimeout(() => runTyped(query), 300);
     return () => clearTimeout(timer);
-  }, [scheduled]);
+  }, [text, unsent]);
 
   useEffect(() => {
     function focusOnSlash(event: KeyboardEvent) {
@@ -85,18 +72,17 @@ export default function SearchBox({ search }: { search: SearchState }) {
   }, []);
 
   function handleChange(value: string) {
-    const trimmed = value.trim();
-    setDraft(value);
-    setScheduled(trimmed.length === 1 ? null : trimmed);
+    setText(value);
+    setUnsent(true);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    runSearch(draft);
+    runSearch(text.trim());
   }
 
   function pickSuggestion(suggestion: string) {
-    setDraft(suggestion);
+    setText(suggestion);
     runSearch(suggestion);
   }
 
@@ -129,7 +115,7 @@ export default function SearchBox({ search }: { search: SearchState }) {
             className="h-10 w-full bg-transparent pr-10 pl-9 text-base placeholder:text-faint focus-visible:outline-none"
             type="search"
             placeholder="Try “embed” or “ticket”"
-            value={draft}
+            value={text}
             onChange={(e) => handleChange(e.currentTarget.value)}
             maxLength={MAX_QUERY_LENGTH}
           />
@@ -140,7 +126,7 @@ export default function SearchBox({ search }: { search: SearchState }) {
         <button
           className={buttonClass('primary')}
           type="submit"
-          disabled={isPending || !draft.trim()}
+          disabled={isPending || !text.trim()}
         >
           {isPending ? 'Searching…' : 'Search'}
         </button>
@@ -152,9 +138,9 @@ export default function SearchBox({ search }: { search: SearchState }) {
             key={suggestion}
             type="button"
             onClick={() => pickSuggestion(suggestion)}
-            aria-pressed={initialQuery === suggestion}
+            aria-pressed={search.query === suggestion}
             className={`h-7 rounded-md border px-2.5 text-sm transition-colors ${
-              initialQuery === suggestion
+              search.query === suggestion
                 ? 'border-ink bg-ink text-canvas'
                 : 'border-line bg-surface text-ink-3 hover:border-line-strong hover:text-ink'
             }`}

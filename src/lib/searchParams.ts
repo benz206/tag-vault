@@ -8,6 +8,8 @@ export type RawSearchParams = Record<string, string | string[] | undefined>;
 
 export type SearchState = Omit<SearchOptions, 'pageSize'>;
 
+export type SearchChange = Partial<Omit<SearchState, 'page'>>;
+
 export const SEARCH_SORTS: { key: SearchSort; label: string }[] = [
   { key: 'relevance', label: 'Relevance' },
   ...TAG_SORTS
@@ -28,7 +30,7 @@ export function parseSearchParams(raw: RawSearchParams): SearchState {
 
 export function changeSearch(
   state: SearchState,
-  change: Partial<Omit<SearchState, 'page'>>
+  change: SearchChange
 ): SearchState {
   return { ...state, ...change, page: 1 };
 }

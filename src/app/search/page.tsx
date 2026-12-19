@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { findDiscoverTags, searchTags } from '@tag-vault/db';
 import TagTabs from '@/components/TagTabs';
 import SearchBox from '@/components/SearchBox';
+import SearchProvider from '@/components/SearchProvider';
 import SearchResults from '@/components/SearchResults';
 import { PAGE_SIZE } from '@/components/Pagination';
 import { withOwners } from '@/lib/owners';
@@ -51,28 +52,30 @@ export default async function SearchPage({
       <p className="mt-3 text-xl text-muted">
         Matches tag names, descriptions, and content.
       </p>
-      <SearchBox search={search} />
-      <div className="mt-12">
-        {limited ? (
-          <div className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center text-sm text-muted">
-            You&apos;re searching too quickly. Wait a minute and try again.
-          </div>
-        ) : discover ? (
-          <TagTabs
-            tabs={[
-              { key: 'popular', label: 'Most used', tags: discover.popular },
-              { key: 'newest', label: 'Newest', tags: discover.newest }
-            ]}
-          />
-        ) : results && (results.total > 0 || filtered) ? (
-          <SearchResults search={search} {...results} />
-        ) : (
-          <div className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center text-sm text-muted">
-            No tags match “{query}”. Try a shorter or more general keyword, or
-            one of the suggestions above.
-          </div>
-        )}
-      </div>
+      <SearchProvider search={search}>
+        <SearchBox />
+        <div className="mt-12">
+          {limited ? (
+            <div className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center text-sm text-muted">
+              You&apos;re searching too quickly. Wait a minute and try again.
+            </div>
+          ) : discover ? (
+            <TagTabs
+              tabs={[
+                { key: 'popular', label: 'Most used', tags: discover.popular },
+                { key: 'newest', label: 'Newest', tags: discover.newest }
+              ]}
+            />
+          ) : results && (results.total > 0 || filtered) ? (
+            <SearchResults search={search} {...results} />
+          ) : (
+            <div className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center text-sm text-muted">
+              No tags match “{query}”. Try a shorter or more general keyword, or
+              one of the suggestions above.
+            </div>
+          )}
+        </div>
+      </SearchProvider>
     </div>
   );
 }
